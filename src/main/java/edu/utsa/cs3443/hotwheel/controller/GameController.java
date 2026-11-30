@@ -275,8 +275,7 @@ public class GameController {
 
             if (landed != null) {
                 // GameManager already added the earned money
-                double earned = landed.getValue()
-                        * wheel.getMoneyMultiplier();
+                double earned = (landed.getValue() + wheel.getMoneyAdditive()) * wheel.getMoneyMultiplier();
 
                 if (actionFeedLabel != null) {
                     actionFeedLabel.setText(
