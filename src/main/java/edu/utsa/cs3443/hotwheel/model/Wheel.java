@@ -11,15 +11,17 @@ public class Wheel {
     private List<WheelSegment> segments;
     private double spinDuration;
     private double moneyMultiplier;
+    private double moneyAdditive;
 
-    public Wheel(List<WheelSegment> segments, double spinDuration, double moneyMultiplier) {
+    public Wheel(List<WheelSegment> segments, double spinDuration, double moneyMultiplier, double moneyAdditive) {
         this.segments = segments;
         this.spinDuration = spinDuration;
         this.moneyMultiplier = moneyMultiplier;
+        this.moneyAdditive = moneyAdditive;
     }
 
     public void increasePayouts(double amount) {
-        this.moneyMultiplier += amount;
+        this.moneyAdditive += amount;
     }
 
     public void reduceSpinDuration(double amount) {
@@ -73,4 +75,5 @@ public class Wheel {
     public List<WheelSegment> getSegments() { return segments; }
     public double getSpinDuration() { return spinDuration; }
     public double getMoneyMultiplier() { return moneyMultiplier; }
+    public double getMoneyAdditive() { return moneyAdditive; }
 }
