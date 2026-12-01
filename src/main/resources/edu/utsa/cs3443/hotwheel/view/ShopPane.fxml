@@ -15,7 +15,7 @@
         <Insets top="18.0" right="18.0" bottom="18.0" left="18.0"/>
     </padding>
 
-    <Label text="HIGH ROLLER SHOP" styleClass="shop-title"/>
+    <Label fx:id="shopTitleLabel" text="HIGH ROLLER SHOP" styleClass="shop-title"/>
     <Label fx:id="statusLabel" text="Upgrades available between spins" styleClass="shop-status"/>
 
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="shop-scroll">

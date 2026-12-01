@@ -61,6 +61,8 @@ public class GameController {
     // Matches <fx:id="shopPane" source="ShopPane.fxml"/> in the game FXML
     @FXML
     private ShopController shopPaneController;
+    @FXML
+    private ShopController prestigeShopPaneController;
 
     @FXML
     public void initialize() {
@@ -88,7 +90,7 @@ public class GameController {
         }
 
         if (shopPaneController != null) {
-            shopPaneController.initShop(gameManager.getGameState(), wheelSpinning, () -> {
+            shopPaneController.initShop(gameManager.getGameState(), false, wheelSpinning, () -> {
 
                 drawVisualWheel(gameManager.getGameState().getWheel().getSegments());
 
@@ -99,7 +101,22 @@ public class GameController {
                     actionFeedLabel.setText("Purchased an upgrade!");
                 }
             });
-            shopPaneController.applySavedLevels(saveFileManager.getLoadedUpgradeLevels());
+            shopPaneController.applySavedLevels(saveFileManager.getLoadedMoneyUpgradeLevels());
+        }
+
+        if (prestigeShopPaneController != null) {
+            prestigeShopPaneController.initShop(gameManager.getGameState(), true, wheelSpinning, () -> {
+
+                drawVisualWheel(gameManager.getGameState().getWheel().getSegments());
+
+                updateUI();
+                saveCurrentProgress();
+
+                if (actionFeedLabel != null) {
+                    actionFeedLabel.setText("Purchased a prestige upgrade!");
+                }
+            });
+            prestigeShopPaneController.applySavedLevels(saveFileManager.getLoadedPrestigeUpgradeLevels());
         }
 
         saveCurrentProgress();
@@ -310,8 +327,15 @@ public class GameController {
 
     private void saveCurrentProgress() {
         if (gameManager != null && saveFileManager != null) {
-            List<Upgrade> upgrades = (shopPaneController != null) ? shopPaneController.getUpgrades() : null;
-            saveFileManager.saveGame(currentSlot, gameManager.getGameState(), upgrades);
+            List<Upgrade> moneyUpgrades = (gameManager.isRunning() && shopPaneController != null)
+                    ? shopPaneController.getUpgrades()
+                    : null;
+
+            List<Upgrade> prestigeUpgrades = (prestigeShopPaneController != null)
+                    ? prestigeShopPaneController.getUpgrades()
+                    : null;
+
+            saveFileManager.saveGame(currentSlot, gameManager.getGameState(), moneyUpgrades, prestigeUpgrades);
         }
     }
 
@@ -332,5 +356,6 @@ public class GameController {
         }
 
         if (shopPaneController != null) shopPaneController.refreshShop();
+        if (prestigeShopPaneController != null) prestigeShopPaneController.refreshShop();
     }
 }

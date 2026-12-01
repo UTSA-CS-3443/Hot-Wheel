@@ -27,17 +27,22 @@ public class ShopController {
     @FXML private VBox shopRoot;
     @FXML private Label statusLabel;
     @FXML private VBox upgradeListBox;
+    @FXML private Label shopTitleLabel;
 
     private final List<Upgrade> upgrades = new ArrayList<>();
     private GameState gameState;
     private Runnable onAfterPurchase;
     private String selectedSegmentLabel = "Platinum";
 
-    public void initShop(GameState gameState, BooleanProperty wheelSpinning, Runnable onAfterPurchase) {
+    public void initShop(GameState gameState, boolean isPrestigeShop, BooleanProperty wheelSpinning, Runnable onAfterPurchase) {
         this.gameState = gameState;
         this.onAfterPurchase = onAfterPurchase;
 
         syncSegmentChoices();
+
+        if(shopTitleLabel != null) {
+            shopTitleLabel.setText(isPrestigeShop ? "PRESTIGE SHOP" : "HIGH ROLLER SHOP");
+        }
 
         if (shopRoot != null && wheelSpinning != null) {
             shopRoot.disableProperty().bind(wheelSpinning);
@@ -48,7 +53,11 @@ public class ShopController {
             });
         }
 
-        loadDefaultUpgrades();
+        if(isPrestigeShop) {
+            loadPrestigeUpgrades();
+        } else {
+            loadDefaultUpgrades();
+        }
         refreshShop();
     }
 
@@ -130,6 +139,42 @@ public class ShopController {
                 50.0,
                 0,
                 false,
+                UpgradeType.SPIN_DURATION
+        ));
+    }
+
+    private void loadPrestigeUpgrades() {
+        upgrades.clear();
+        upgrades.add(new Upgrade(
+                "Permanent Additive Money Bonus",
+                "PERMANENTLY adds flat bonus money to spin payouts",
+                0.0,
+                1,
+                true,
+                UpgradeType.PAYOUT_BOOST
+        ));
+        upgrades.add(new Upgrade(
+                "Permanent Multiplicative Money Bonus",
+                "PERMANENTLY multiplies money earned from spins",
+                0.0,
+                2,
+                true,
+                UpgradeType.MONEY_MULTIPLIER
+        ));
+        upgrades.add(new Upgrade(
+                "Permanent Wheel Segment Size",
+                "PERMANENTLY increases the size of your chosen wheel segment",
+                0.0,
+                3,
+                true,
+                UpgradeType.SEGMENT_SIZE
+        ));
+        upgrades.add(new Upgrade(
+                "Permanent Wheel Cooldown Decrease",
+                "PERMANENTLY reduces wheel spin / cooldown duration",
+                0.0,
+                4,
+                true,
                 UpgradeType.SPIN_DURATION
         ));
     }
@@ -221,7 +266,7 @@ public class ShopController {
         }
 
         if (prestigeCost > 0) {
-            Button prestigeBuyButton = new Button(prestigeCost + " Prestige");
+            Button prestigeBuyButton = new Button(prestigeCost + " Prestige Point(s)");
             prestigeBuyButton.getStyleClass().add("casino-buy-btn");
             prestigeBuyButton.setMinHeight(36);
             prestigeBuyButton.setPrefHeight(36);
