@@ -40,6 +40,7 @@ public class GameController {
     private Pane wheelPane;
     private Label centerTimerLabel;
     private Arc timerRing;
+    private Challenge challenge;
 
     // Tracks active spin and run states so UI controls lock cleanly without manual setDisable calls
     private final BooleanProperty wheelSpinning = new SimpleBooleanProperty(false);
@@ -74,8 +75,8 @@ public class GameController {
         currentSegments.add(new WheelSegment(20.0, 150.0, "Gold"));
         currentSegments.add(new WheelSegment(10.0, 500.0, "Platinum"));
 
-        Wheel wheel = new Wheel(currentSegments, 5.0, 1.0);
-        Challenge challenge = new Challenge(400, 150, 1);
+        Wheel wheel = new Wheel(currentSegments, 5.0, 1.0, 0);
+        challenge = new Challenge(400, 150, 1);
         GameState state = new GameState("Slot" + currentSlot, wheel, 0.0, INITIAL_RUN_SECONDS, challenge);
         saveFileManager.loadGame(currentSlot, state);
 
@@ -274,8 +275,7 @@ public class GameController {
 
             if (landed != null) {
                 // GameManager already added the earned money
-                double earned = landed.getValue()
-                        * wheel.getMoneyMultiplier();
+                double earned = (landed.getValue() + wheel.getMoneyAdditive()) * wheel.getMoneyMultiplier();
 
                 if (actionFeedLabel != null) {
                     actionFeedLabel.setText(

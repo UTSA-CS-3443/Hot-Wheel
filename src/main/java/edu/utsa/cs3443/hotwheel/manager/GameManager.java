@@ -39,8 +39,7 @@ public class GameManager {
                 wheel.getLandedSegment(finalRotation);
 
         if (landedSegment != null) {
-            double earned = landedSegment.getValue()
-                    * wheel.getMoneyMultiplier();
+            double earned = (landedSegment.getValue() + wheel.getMoneyAdditive()) * wheel.getMoneyMultiplier();
 
             gameState.addMoney(earned);
         }
