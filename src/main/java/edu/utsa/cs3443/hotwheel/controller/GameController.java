@@ -91,7 +91,8 @@ public class GameController {
         }
 
         if (shopPaneController != null) {
-            shopPaneController.initShop(gameManager.getGameState(), false, wheelSpinning, () -> {
+            shopPaneController.initShop(gameManager.getGameState(), false,
+                    wheelSpinning, runActive, () -> {
 
                 drawVisualWheel(gameManager.getGameState().getWheel().getSegments());
 
@@ -106,7 +107,8 @@ public class GameController {
         }
 
         if (prestigeShopPaneController != null) {
-            prestigeShopPaneController.initShop(gameManager.getGameState(), true, wheelSpinning, () -> {
+            prestigeShopPaneController.initShop(gameManager.getGameState(), true,
+                    wheelSpinning, runActive, () -> {
 
                 drawVisualWheel(gameManager.getGameState().getWheel().getSegments());
 

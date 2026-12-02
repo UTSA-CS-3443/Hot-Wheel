@@ -34,7 +34,8 @@ public class ShopController {
     private Runnable onAfterPurchase;
     private String selectedSegmentLabel = "Platinum";
 
-    public void initShop(GameState gameState, boolean isPrestigeShop, BooleanProperty wheelSpinning, Runnable onAfterPurchase) {
+    public void initShop(GameState gameState, boolean isPrestigeShop, BooleanProperty wheelSpinning,
+                         BooleanProperty runActive, Runnable onAfterPurchase) {
         this.gameState = gameState;
         this.onAfterPurchase = onAfterPurchase;
 
@@ -44,13 +45,23 @@ public class ShopController {
             shopTitleLabel.setText(isPrestigeShop ? "PRESTIGE SHOP" : "HIGH ROLLER SHOP");
         }
 
-        if (shopRoot != null && wheelSpinning != null) {
-            shopRoot.disableProperty().bind(wheelSpinning);
-            wheelSpinning.addListener((obs, wasSpinning, isSpinning) -> {
-                if (statusLabel != null) {
-                    statusLabel.setText(isSpinning ? "Spin in progress..." : "Upgrades available between spins");
+        if (shopRoot != null && wheelSpinning != null && runActive != null) {
+            shopRoot.disableProperty().bind(wheelSpinning.or(runActive.not()));
+
+            Runnable updateStatus = () -> {
+                if (statusLabel == null) return;
+                if(!runActive.get()) {
+                    statusLabel.setText("Run ended! Shop closed.");
+                } else if (wheelSpinning.get()) {
+                    statusLabel.setText("Spin in progress...");
+                } else {
+                    statusLabel.setText("Upgrades available between spins");
                 }
-            });
+            };
+
+            wheelSpinning.addListener((obs, oldVal, newVal) -> updateStatus.run());
+            runActive.addListener((obs, oldVal, newVal) -> updateStatus.run());
+            updateStatus.run();
         }
 
         if(isPrestigeShop) {
