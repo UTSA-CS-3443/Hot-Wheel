@@ -13,7 +13,8 @@ import java.util.Scanner;
 
 public class SaveFileManager {
     private static final String SAVE_DIR = "saves/";
-    private final Map<UpgradeType, Integer> loadedUpgradeLevels = new EnumMap<>(UpgradeType.class);
+    private final Map<UpgradeType, Integer> loadedMoneyUpgradeLevels = new EnumMap<>(UpgradeType.class);
+    private final Map<UpgradeType, Integer> loadedPrestigeUpgradeLevels = new EnumMap<>(UpgradeType.class);
 
     public SaveFileManager() {
         File directory = new File(SAVE_DIR);
@@ -22,23 +23,31 @@ public class SaveFileManager {
         }
     }
 
-    public Map<UpgradeType, Integer> getLoadedUpgradeLevels() {
-        return new EnumMap<>(loadedUpgradeLevels);
+    public Map<UpgradeType, Integer> getLoadedMoneyUpgradeLevels() {
+        return new EnumMap<>(loadedMoneyUpgradeLevels);
     }
+    public Map<UpgradeType, Integer> getLoadedPrestigeUpgradeLevels() { return new EnumMap<>(loadedPrestigeUpgradeLevels); }
 
     public void saveGame(int slotNumber, GameState gameState) {
-        saveGame(slotNumber, gameState, null);
+        saveGame(slotNumber, gameState, null, null);
     }
 
-    public void saveGame(int slotNumber, GameState gameState, List<Upgrade> upgrades) {
+    public void saveGame(int slotNumber, GameState gameState, List<Upgrade> moneyUpgrades, List<Upgrade> prestigeUpgrades) {
         try (FileWriter writer = new FileWriter(SAVE_DIR + "slot" + slotNumber + ".txt")) {
             writer.write("Money:" + gameState.getMoney() + "\n");
             writer.write("Prestige:" + gameState.getPrestigePoints() + "\n");
             writer.write("TimeRemaining:" + gameState.getTimeRemaining() + "\n");
-            if (upgrades != null) {
-                for (Upgrade upgrade : upgrades) {
+            if (moneyUpgrades != null) {
+                for (Upgrade upgrade : moneyUpgrades) {
                     if (upgrade != null && upgrade.getType() != null) {
                         writer.write("Upgrade:" + upgrade.getType().name() + ":" + upgrade.getLevel() + "\n");
+                    }
+                }
+            }
+            if(prestigeUpgrades != null) {
+                for(Upgrade upgrade : prestigeUpgrades) {
+                    if(upgrade != null && upgrade.getType() != null) {
+                        writer.write("PrestigeUpgrade:" + upgrade.getType().name() + ":" + upgrade.getLevel() + "\n");
                     }
                 }
             }
@@ -48,7 +57,8 @@ public class SaveFileManager {
     }
 
     public void loadGame(int slotNumber, GameState gameState) {
-        loadedUpgradeLevels.clear();
+        loadedMoneyUpgradeLevels.clear();
+        loadedPrestigeUpgradeLevels.clear();
         File file = new File(SAVE_DIR + "slot" + slotNumber + ".txt");
         if (!file.exists()) {
             return;
@@ -64,20 +74,27 @@ public class SaveFileManager {
                     double timeRemaining = Double.parseDouble(line.substring("TimeRemaining:".length()));
                     gameState.setTimeRemaining(Math.max(0.0, timeRemaining));
                 } else if (line.startsWith("Upgrade:")) {
-                    String[] parts = line.split(":");
-                    if (parts.length == 3) {
-                        try {
-                            UpgradeType type = UpgradeType.valueOf(parts[1]);
-                            int level = Math.max(1, Integer.parseInt(parts[2]));
-                            loadedUpgradeLevels.put(type, level);
-                        } catch (IllegalArgumentException ignored) {
-                            // Skip unrecognized upgrade entries cleanly
-                        }
-                    }
+                    parseUpgradeLine(line, loadedMoneyUpgradeLevels);
+                } else if(line.startsWith("PrestigeUpgrade:")) {
+                    parseUpgradeLine(line, loadedPrestigeUpgradeLevels);
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    //Created separate line parser to debloat loadGame()
+    private void parseUpgradeLine(String line, Map<UpgradeType, Integer> targetMap) {
+        String[] parts = line.split(":");
+        if(parts.length == 3) {
+            try {
+                UpgradeType type = UpgradeType.valueOf(parts[1]);
+                int level = Math.max(1, Integer.parseInt(parts[2]));
+                targetMap.put(type, level);
+            } catch (IllegalArgumentException ignored) {
+                // Skip unrecognized upgrade entries cleanly
+            }
         }
     }
 

@@ -54,4 +54,8 @@
         <fx:include fx:id="shopPane" source="ShopPane.fxml"/>
     </right>
 
+    <left>
+        <fx:include fx:id="prestigeShopPane" source="ShopPane.fxml"/>
+    </left>
+
 </BorderPane>
