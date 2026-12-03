@@ -6,18 +6,37 @@ import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.scene.Node;
 import javafx.util.Duration;
+import java.util.Map;
+import java.util.HashMap;
 
 public class Wheel {
     private List<WheelSegment> segments;
     private double spinDuration;
     private double moneyMultiplier;
     private double moneyAdditive;
+    private final double baseSpinDuration;
+    private final double baseMoneyMultiplier;
+    private final double baseMoneyAdditive;
 
-    public Wheel(List<WheelSegment> segments, double spinDuration, double moneyMultiplier, double moneyAdditive) {
+    private final Map<WheelSegment, Double> baseSegmentSizes = new HashMap<>();
+
+    public Wheel(List<WheelSegment> segments,
+                 double spinDuration,
+                 double moneyMultiplier,
+                 double moneyAdditive) {
+
         this.segments = segments;
         this.spinDuration = spinDuration;
         this.moneyMultiplier = moneyMultiplier;
         this.moneyAdditive = moneyAdditive;
+
+        this.baseSpinDuration = spinDuration;
+        this.baseMoneyMultiplier = moneyMultiplier;
+        this.baseMoneyAdditive = moneyAdditive;
+
+        for (WheelSegment segment : segments) {
+            baseSegmentSizes.put(segment, segment.getSize());
+        }
     }
 
     public void increasePayouts(double amount) {
@@ -65,6 +84,17 @@ public class Wheel {
         }
 
         return segments.get(segments.size() - 1);
+    }
+
+    public void resetToBase() {
+
+        this.spinDuration = baseSpinDuration;
+        this.moneyMultiplier = baseMoneyMultiplier;
+        this.moneyAdditive = baseMoneyAdditive;
+
+        for (WheelSegment segment : segments) {
+            segment.setSize(baseSegmentSizes.get(segment));
+        }
     }
 
     public void increaseMoneyMultiplier(double multiplier) {

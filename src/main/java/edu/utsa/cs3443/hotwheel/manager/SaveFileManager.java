@@ -10,12 +10,14 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.HashMap;
 
 public class SaveFileManager {
     private static final String SAVE_DIR = "saves/";
     private final Map<UpgradeType, Integer> loadedMoneyUpgradeLevels = new EnumMap<>(UpgradeType.class);
     private final Map<UpgradeType, Integer> loadedPrestigeUpgradeLevels = new EnumMap<>(UpgradeType.class);
-
+    private final Map<String, Integer> loadedMoneySegmentCounts = new HashMap<>();
+    private final Map<String, Integer> loadedPrestigeSegmentCounts = new HashMap<>();
     public SaveFileManager() {
         File directory = new File(SAVE_DIR);
         if (!directory.exists()) {
@@ -27,30 +29,51 @@ public class SaveFileManager {
         return new EnumMap<>(loadedMoneyUpgradeLevels);
     }
     public Map<UpgradeType, Integer> getLoadedPrestigeUpgradeLevels() { return new EnumMap<>(loadedPrestigeUpgradeLevels); }
+    public Map<String, Integer> getLoadedMoneySegmentCounts() {return new HashMap<>(loadedMoneySegmentCounts);}
+    public Map<String, Integer> getLoadedPrestigeSegmentCounts() {return new HashMap<>(loadedPrestigeSegmentCounts);}
 
     public void saveGame(int slotNumber, GameState gameState) {
-        saveGame(slotNumber, gameState, null, null);
+
+        saveGame(
+                slotNumber,
+                gameState,
+                gameState.getTimeRemaining() > 0
+                        ? gameState.getMoneyUpgrades()
+                        : null,
+                gameState.getPrestigeUpgrades()
+        );
     }
 
-    public void saveGame(int slotNumber, GameState gameState, List<Upgrade> moneyUpgrades, List<Upgrade> prestigeUpgrades) {
-        try (FileWriter writer = new FileWriter(SAVE_DIR + "slot" + slotNumber + ".txt")) {
+    public void saveGame(int slotNumber,
+                         GameState gameState,
+                         List<Upgrade> moneyUpgrades,
+                         List<Upgrade> prestigeUpgrades) {
+
+        try (FileWriter writer = new FileWriter(
+                SAVE_DIR + "slot" + slotNumber + ".txt")) {
+
             writer.write("Money:" + gameState.getMoney() + "\n");
-            writer.write("Prestige:" + gameState.getPrestigePoints() + "\n");
-            writer.write("TimeRemaining:" + gameState.getTimeRemaining() + "\n");
-            if (moneyUpgrades != null) {
-                for (Upgrade upgrade : moneyUpgrades) {
-                    if (upgrade != null && upgrade.getType() != null) {
-                        writer.write("Upgrade:" + upgrade.getType().name() + ":" + upgrade.getLevel() + "\n");
-                    }
-                }
-            }
-            if(prestigeUpgrades != null) {
-                for(Upgrade upgrade : prestigeUpgrades) {
-                    if(upgrade != null && upgrade.getType() != null) {
-                        writer.write("PrestigeUpgrade:" + upgrade.getType().name() + ":" + upgrade.getLevel() + "\n");
-                    }
-                }
-            }
+
+            writer.write("Prestige:"
+                    + gameState.getPrestigePoints() + "\n");
+
+            writer.write("TimeRemaining:"
+                    + gameState.getTimeRemaining() + "\n");
+
+            writeUpgrades(
+                    writer,
+                    moneyUpgrades,
+                    "Upgrade",
+                    "MoneySegmentUpgrade"
+            );
+
+            writeUpgrades(
+                    writer,
+                    prestigeUpgrades,
+                    "PrestigeUpgrade",
+                    "PrestigeSegmentUpgrade"
+            );
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -59,6 +82,8 @@ public class SaveFileManager {
     public void loadGame(int slotNumber, GameState gameState) {
         loadedMoneyUpgradeLevels.clear();
         loadedPrestigeUpgradeLevels.clear();
+        loadedMoneySegmentCounts.clear();
+        loadedPrestigeSegmentCounts.clear();
         File file = new File(SAVE_DIR + "slot" + slotNumber + ".txt");
         if (!file.exists()) {
             return;
@@ -77,7 +102,12 @@ public class SaveFileManager {
                     parseUpgradeLine(line, loadedMoneyUpgradeLevels);
                 } else if(line.startsWith("PrestigeUpgrade:")) {
                     parseUpgradeLine(line, loadedPrestigeUpgradeLevels);
+                } else if (line.startsWith("MoneySegmentUpgrade:")) {
+                    parseSegmentLine(line, loadedMoneySegmentCounts);
+                } else if (line.startsWith("PrestigeSegmentUpgrade:")) {
+                    parseSegmentLine(line, loadedPrestigeSegmentCounts);
                 }
+
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -97,6 +127,27 @@ public class SaveFileManager {
             }
         }
     }
+    //Similar to parseUpgradeLine but with segments not upgrades
+    private void parseSegmentLine(String line,
+                                  Map<String, Integer> targetMap) {
+
+        String[] parts = line.split(":");
+
+        if (parts.length == 3) {
+
+            try {
+                String segmentLabel = parts[1];
+                int count = Integer.parseInt(parts[2]);
+
+                if (!segmentLabel.isBlank() && count > 0) {
+                    targetMap.put(segmentLabel, count);
+                }
+
+            } catch (IllegalArgumentException ignored) {
+                // Skip invalid segment entries
+            }
+        }
+    }
 
     public void deleteSave(int slotNumber) {
         File file = new File(SAVE_DIR + "slot" + slotNumber + ".txt");
@@ -108,5 +159,37 @@ public class SaveFileManager {
     public boolean saveExists(int slotNumber) {
         File file = new File(SAVE_DIR + "slot" + slotNumber + ".txt");
         return file.exists();
+    }
+    //Helper function to reduce code bloat in saveGame()
+    private void writeUpgrades(FileWriter writer,
+                               List<Upgrade> upgrades,
+                               String upgradePrefix,
+                               String segmentPrefix) throws IOException {
+
+        if (upgrades == null) {
+            return;
+        }
+
+        for (Upgrade upgrade : upgrades) {
+
+            if (upgrade == null || upgrade.getType() == null) {
+                continue;
+            }
+
+            writer.write(upgradePrefix + ":"
+                    + upgrade.getType().name() + ":"
+                    + upgrade.getLevel() + "\n");
+
+            if (upgrade.getType() == UpgradeType.SEGMENT_SIZE) {
+
+                for (Map.Entry<String, Integer> entry :
+                        upgrade.getSegmentUpgradeCounts().entrySet()) {
+
+                    writer.write(segmentPrefix + ":"
+                            + entry.getKey() + ":"
+                            + entry.getValue() + "\n");
+                }
+            }
+        }
     }
 }
