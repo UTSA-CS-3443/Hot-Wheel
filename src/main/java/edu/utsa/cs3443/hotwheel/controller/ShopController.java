@@ -21,18 +21,41 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Controls an upgrade shop. It displays upgrades as cards, handles purchases
+ * and applies them to the wheel. Used for both the money shop and the prestige
+ * shop.
+ */
 public class ShopController {
 
+    /** Root of the shop. */
     @FXML private VBox shopRoot;
+    /** Shows shop status. */
     @FXML private Label statusLabel;
+    /** Holds the upgrade cards. */
     @FXML private VBox upgradeListBox;
+    /** Shop title. */
     @FXML private Label shopTitleLabel;
 
+    /** Upgrades sold here. */
     private List<Upgrade> upgrades = Collections.emptyList();
+    /** Current game state. */
     private GameState gameState;
+    /** Runs after a purchase. */
     private Runnable onAfterPurchase;
+    /** Segment targeted by size upgrades. */
     private String selectedSegmentLabel = "Platinum";
 
+    /**
+     * Sets up the shop's title, upgrades and status text. The shop is disabled
+     * while the wheel is spinning or after the run ends.
+     *
+     * @param gameState current game state
+     * @param isPrestigeShop true for the prestige shop
+     * @param wheelSpinning true while the wheel spins
+     * @param runActive true while the run is active
+     * @param onAfterPurchase runs after a purchase
+     */
     public void initShop(GameState gameState, boolean isPrestigeShop, BooleanProperty wheelSpinning,
                          BooleanProperty runActive, Runnable onAfterPurchase) {
         this.gameState = gameState;
@@ -71,10 +94,19 @@ public class ShopController {
         refreshShop();
     }
 
+    /**
+     * Gets the shop's upgrades.
+     *
+     * @return read-only upgrade list
+     */
     public List<Upgrade> getUpgrades() {
         return Collections.unmodifiableList(upgrades);
     }
 
+    /**
+     * Makes sure the selected segment still exists on the wheel. If it doesn't,
+     * the last segment is selected instead.
+     */
     private void syncSegmentChoices() {
         if (gameState != null && gameState.getWheel() != null && gameState.getWheel().getSegments() != null) {
             List<WheelSegment> segments = gameState.getWheel().getSegments();
@@ -88,10 +120,19 @@ public class ShopController {
         }
     }
 
+    /**
+     * Gets the selected segment.
+     *
+     * @return segment label
+     */
     public String getSelectedSegmentLabel() {
         return selectedSegmentLabel;
     }
 
+    /**
+     * Rebuilds all upgrade cards so levels, costs and button states match the
+     * current game state.
+     */
     public void refreshShop() {
         if (upgradeListBox == null) return;
         syncSegmentChoices();
@@ -105,6 +146,16 @@ public class ShopController {
         }
     }
 
+    /**
+     * Builds the card for one upgrade, with its name, level, description and buy
+     * buttons. Size upgrades also get a segment picker. Unaffordable buttons are
+     * disabled.
+     *
+     * @param upgrade upgrade to show
+     * @param currentMoney player's money
+     * @param currentPrestige player's prestige points
+     * @return the card
+     */
     private VBox buildUpgradeCard(Upgrade upgrade, double currentMoney, int currentPrestige) {
         VBox card = new VBox(8);
         card.getStyleClass().add("upgrade-card");
@@ -188,6 +239,11 @@ public class ShopController {
         return card;
     }
 
+    /**
+     * Gets segment labels, or defaults if there are none.
+     *
+     * @return segment labels
+     */
     private List<String> getAvailableSegmentLabels() {
         List<String> labels = new ArrayList<>();
         if (gameState != null && gameState.getWheel() != null && gameState.getWheel().getSegments() != null) {
@@ -206,6 +262,12 @@ public class ShopController {
         return labels;
     }
 
+    /**
+     * Takes the money cost and applies the upgrade, but only if the player can
+     * afford it.
+     *
+     * @param upgrade upgrade to buy
+     */
     private void handleBuyWithMoney(Upgrade upgrade) {
         if (gameState == null) return;
         double cost = upgrade.getCostMoney();
@@ -215,6 +277,12 @@ public class ShopController {
         applyPurchasedUpgrade(upgrade);
     }
 
+    /**
+     * Takes the prestige cost and applies the upgrade, but only if the player has
+     * enough points.
+     *
+     * @param upgrade upgrade to buy
+     */
     private void handleBuyWithPrestige(Upgrade upgrade) {
         if (gameState == null) return;
         int prestigeCost = upgrade.getCostPrestige();
@@ -224,6 +292,12 @@ public class ShopController {
         applyPurchasedUpgrade(upgrade);
     }
 
+    /**
+     * Applies the upgrade to the wheel and raises its level. The shop is then
+     * refreshed and the after-purchase action runs.
+     *
+     * @param upgrade purchased upgrade
+     */
     private void applyPurchasedUpgrade(Upgrade upgrade) {
         if (gameState == null || gameState.getWheel() == null) {
             return;
