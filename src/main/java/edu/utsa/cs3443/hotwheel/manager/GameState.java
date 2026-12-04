@@ -95,11 +95,6 @@ public class GameState {
         }
     }
 
-    /** Resets challenge revenue to zero. */
-    public void resetRunRevenue() {
-        this.revenue = 0.0;
-    }
-
     /**
      * Adds prestige points.
      *
@@ -164,21 +159,6 @@ public class GameState {
      * @return read-only list
      */
     public List<Upgrade> getPrestigeUpgrades() { return Collections.unmodifiableList(prestigeUpgrades);}
-
-    /**
-     * Subtracts money only if the amount is not negative and the player can afford
-     * it.
-     *
-     * @param amount amount to spend
-     * @return true if successful
-     */
-    public boolean spendMoney(double amount) {
-        if (amount < 0 || this.money < amount) {
-            return false;
-        }
-        this.money -= amount;
-        return true;
-    }
 
     /**
      * Resets the money upgrades to their level 1 versions, which are bought with

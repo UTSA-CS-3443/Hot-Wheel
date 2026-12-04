@@ -70,21 +70,6 @@ public class GameManager {
 
 
     /**
-     * Enlarges a wheel segment, making it more likely to be landed on. Only works
-     * while the run is active.
-     *
-     * @param segment segment to enlarge
-     * @param amount size to add
-     */
-    public void upgradeSegmentSize(WheelSegment segment, double amount) {
-        if (!isRunning) return;
-
-        gameState.getWheel().increaseSegmentSize(segment, amount);
-    }
-
-
-
-    /**
      * Subtracts the elapsed time from the run. The run ends when the time reaches
      * zero.
      *

@@ -1,7 +1,5 @@
 package edu.utsa.cs3443.hotwheel.model;
 
-import edu.utsa.cs3443.hotwheel.manager.GameState;
-
 /**
  * A repeating money goal. Each time it is completed, the level goes up and the
  * next target gets higher.

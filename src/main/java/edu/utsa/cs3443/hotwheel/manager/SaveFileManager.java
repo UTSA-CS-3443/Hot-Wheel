@@ -62,24 +62,6 @@ public class SaveFileManager {
      */
     public Map<String, Integer> getLoadedPrestigeSegmentCounts() {return new HashMap<>(loadedPrestigeSegmentCounts);}
 
-    /**
-     * Saves the game to a slot. Money upgrades are only included if the run still
-     * has time left.
-     *
-     * @param slotNumber save slot
-     * @param gameState state to save
-     */
-    public void saveGame(int slotNumber, GameState gameState) {
-
-        saveGame(
-                slotNumber,
-                gameState,
-                gameState.getTimeRemaining() > 0
-                        ? gameState.getMoneyUpgrades()
-                        : null,
-                gameState.getPrestigeUpgrades()
-        );
-    }
 
     /**
      * Writes money, prestige points, time left and the given upgrades to the

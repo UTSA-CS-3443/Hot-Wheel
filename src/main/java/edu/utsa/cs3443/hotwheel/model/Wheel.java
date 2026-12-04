@@ -1,11 +1,6 @@
 package edu.utsa.cs3443.hotwheel.model;
 
 import java.util.List;
-import java.util.Random;
-import javafx.animation.Interpolator;
-import javafx.animation.RotateTransition;
-import javafx.scene.Node;
-import javafx.util.Duration;
 import java.util.Map;
 import java.util.HashMap;
 

@@ -3,14 +3,10 @@ package edu.utsa.cs3443.hotwheel.controller;
 import edu.utsa.cs3443.hotwheel.manager.GameState;
 import edu.utsa.cs3443.hotwheel.manager.SaveFileManager;
 import edu.utsa.cs3443.hotwheel.manager.SceneManager;
-import edu.utsa.cs3443.hotwheel.model.Wheel;
-import edu.utsa.cs3443.hotwheel.model.WheelSegment;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Controls the save slot screen, where the player can select, play, view or
@@ -46,9 +42,6 @@ public class SaveController {
     /** Saved time remaining. */
     @FXML
     private Label statsTimeLabel;
-    /** Wheel stats label. */
-    @FXML
-    private Label statsWheelLabel;
 
     /** Sets up the screen with the active slot selected and the stats panel hidden. */
     @FXML
