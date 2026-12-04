@@ -20,7 +20,6 @@ import edu.utsa.cs3443.hotwheel.model.Wheel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 public class ShopController {
 
@@ -29,7 +28,7 @@ public class ShopController {
     @FXML private VBox upgradeListBox;
     @FXML private Label shopTitleLabel;
 
-    private final List<Upgrade> upgrades = new ArrayList<>();
+    private List<Upgrade> upgrades = Collections.emptyList();
     private GameState gameState;
     private Runnable onAfterPurchase;
     private String selectedSegmentLabel = "Platinum";
@@ -53,39 +52,10 @@ public class ShopController {
             });
         }
 
-        if(isPrestigeShop) {
-            loadPrestigeUpgrades();
+        if (isPrestigeShop) {
+            upgrades = gameState.getPrestigeUpgrades();
         } else {
-            loadDefaultUpgrades();
-        }
-        refreshShop();
-    }
-
-    public void applySavedLevels(Map<UpgradeType, Integer> savedLevels) {
-        if (savedLevels == null || savedLevels.isEmpty()) {
-            return;
-        }
-
-        for (Upgrade upgrade : upgrades) {
-            int targetLevel = savedLevels.getOrDefault(upgrade.getType(), 1);
-            while (upgrade.getLevel() < targetLevel) {
-                if (gameState != null && gameState.getWheel() != null) {
-                    Wheel wheel = gameState.getWheel();
-                    WheelSegment targetSegment = null;
-
-                    if (upgrade.getType() == UpgradeType.SEGMENT_SIZE) {
-                        for (WheelSegment seg : wheel.getSegments()) {
-                            if (seg.getLabel().equals(selectedSegmentLabel)) {
-                                targetSegment = seg;
-                                break;
-                            }
-                        }
-                    }
-
-                    upgrade.applyUpgrade(wheel, targetSegment);
-                }
-                upgrade.increaseLevel();
-            }
+            upgrades = gameState.getMoneyUpgrades();
         }
         refreshShop();
     }
@@ -104,85 +74,6 @@ public class ShopController {
                     selectedSegmentLabel = segments.get(segments.size() - 1).getLabel();
                 }
             }
-        }
-    }
-
-    private void loadDefaultUpgrades() {
-        upgrades.clear();
-        upgrades.add(new Upgrade(
-                "Additive Money Bonus",
-                "Adds flat bonus money to spin payouts.",
-                60.0,
-                0,
-                false,
-                UpgradeType.PAYOUT_BOOST
-        ));
-        upgrades.add(new Upgrade(
-                "Multiplicative Money Bonus",
-                "Multiplies money earned from spins.",
-                75.0,
-                0,
-                false,
-                UpgradeType.MONEY_MULTIPLIER
-        ));
-        upgrades.add(new Upgrade(
-                "Wheel Segment Size",
-                "Increases the size of your chosen wheel segment.",
-                100.0,
-                0,
-                false,
-                UpgradeType.SEGMENT_SIZE
-        ));
-        upgrades.add(new Upgrade(
-                "Wheel Cooldown Decrease",
-                "Reduces wheel spin / cooldown duration.",
-                50.0,
-                0,
-                false,
-                UpgradeType.SPIN_DURATION
-        ));
-    }
-
-    private void loadPrestigeUpgrades() {
-        upgrades.clear();
-        upgrades.add(new Upgrade(
-                "Permanent Additive Money Bonus",
-                "PERMANENTLY adds flat bonus money to spin payouts",
-                0.0,
-                1,
-                true,
-                UpgradeType.PAYOUT_BOOST
-        ));
-        upgrades.add(new Upgrade(
-                "Permanent Multiplicative Money Bonus",
-                "PERMANENTLY multiplies money earned from spins",
-                0.0,
-                2,
-                true,
-                UpgradeType.MONEY_MULTIPLIER
-        ));
-        upgrades.add(new Upgrade(
-                "Permanent Wheel Segment Size",
-                "PERMANENTLY increases the size of your chosen wheel segment",
-                0.0,
-                3,
-                true,
-                UpgradeType.SEGMENT_SIZE
-        ));
-        upgrades.add(new Upgrade(
-                "Permanent Wheel Cooldown Decrease",
-                "PERMANENTLY reduces wheel spin / cooldown duration",
-                0.0,
-                4,
-                true,
-                UpgradeType.SPIN_DURATION
-        ));
-    }
-
-    public void addUpgrade(Upgrade upgrade) {
-        if (upgrade != null) {
-            upgrades.add(upgrade);
-            refreshShop();
         }
     }
 
@@ -348,6 +239,7 @@ public class ShopController {
 
         upgrade.applyUpgrade(wheel, selectedSegment);
         upgrade.increaseLevel();
+
 
         refreshShop();
 

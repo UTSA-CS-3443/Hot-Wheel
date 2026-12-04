@@ -21,9 +21,7 @@ public class GameManager {
         }
 
         if (gameState.getTimeRemaining() <= 0) {
-            gameState.setMoney(0.0);
-            gameState.resetRunRevenue();
-            gameState.setTimeRemaining(DEFAULT_RUN_SECONDS);
+            gameState.resetRunData(DEFAULT_RUN_SECONDS);
         }
 
         this.isRunning = gameState.getTimeRemaining() > 0;
