@@ -60,7 +60,7 @@ public class Upgrade {
                 break;
 
             case PAYOUT_BOOST:
-                wheel.increasePayouts(10.0 * upgradeLevel);
+                wheel.increasePayouts(10.0);
                 break;
         }
     }
