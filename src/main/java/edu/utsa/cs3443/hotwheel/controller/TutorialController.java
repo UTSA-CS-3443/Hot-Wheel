@@ -28,7 +28,7 @@ public class TutorialController {
     /** Tutorial messages. */
     private final String[] tutorialSteps = {
             "Spin the wheel to earn money, simple as that! The more valuable your segment, the more money you get! How much can YOU get in 5 minutes?",
-            "30-second challenges will appear, giving you a chance to earn prestige points. Spend prestige points or money to unlock powerful, permanent upgrades that will help you climb.",
+            "Challenges will appear, giving you a chance to earn prestige points. Spend prestige points or money to unlock powerful, permanent upgrades that will help you climb.",
             "Once your 5 minutes are up, the wheel will no longer spin. You can delete the current save or try again in a different save slot for a chance to earn more!"
     };
 

@@ -75,6 +75,9 @@ public class GameController {
     /** Shows prestige points. */
     @FXML
     private Label prestigeLabel;
+    /** Shows current challenge. */
+    @FXML
+    private Label challengeLabel;
     /** Shows recent actions. */
     @FXML
     private Label actionFeedLabel;
@@ -418,7 +421,7 @@ public class GameController {
     }
 
     /**
-     * Refreshes the money, time and prestige labels, shrinks the timer ring and
+     * Refreshes the money, time, challenge, prestige labels, shrinks the timer ring and
      * rebuilds both shops.
      */
     private void updateUI() {
@@ -435,6 +438,13 @@ public class GameController {
         if (timerRing != null) {
             double ratio = Math.min(1.0, timeLeft / INITIAL_RUN_SECONDS);
             timerRing.setLength(-360.0 * ratio);
+        }
+        if (challengeLabel != null && state.getChallenge() != null) {
+            challengeLabel.setText(String.format(
+                    "Challenge: $%.2f / $%.2f",
+                    state.getRevenue(),
+                    state.getChallenge().getTargetMoney()
+            ));
         }
 
         if (shopPaneController != null) shopPaneController.refreshShop();

@@ -118,6 +118,19 @@ public class GameState {
      */
     public void setMoney(double money) { this.money = money; }
     /**
+     * Gets revenue.
+     *
+     * @return revenue
+     */
+    public double getRevenue() { return revenue; }
+
+    /**
+     * Gets challenge.
+     *
+     * @return challenge
+     */
+    public Challenge getChallenge() { return challenge; }
+    /**
      * Gets prestige points.
      *
      * @return prestige points

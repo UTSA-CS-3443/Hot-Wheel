@@ -39,6 +39,8 @@
                 <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
             </padding>
 
+            <Label fx:id="challengeLabel" text="Challenge: $0.00 / $400.00" styleClass="action-feed"/>
+
             <StackPane fx:id="wheelContainer" VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
                 <!-- GameController.drawVisualWheel(...) injects wheelPane, timer ring, center timer, and lowered pointer here -->
             </StackPane>
