@@ -54,22 +54,20 @@ git clone https://github.com/UTSA-CS-3443/Hot-Wheel.git
 cd Hot-Wheel
 ```
 Access to the course repository is required if cloning directly
+
 2. Verify that Java is installed and `JAVA_HOME` points to your JDK.
 
 ```
 java --version
-
 ```
 3. From the project root (the folder containing pom.xml), run the appropriate commmand:
 ### **Windows(Powershell):**
 ```
 .\mvnw.cmd clean javafx:run
-
 ```
 ### **MacOS/Linux:**
 ```
 bash ./mvnw clean javafx:run
-
 ```
 If Maven is already installed, `mvn clean javafx:run` can also be used
 
