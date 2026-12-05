@@ -122,6 +122,11 @@ public class GameState {
      *
      * @return prestige points
      */
+
+    public double getRevenue() { return revenue; }
+
+    public Challenge getChallenge() { return challenge; }
+
     public int getPrestigePoints() { return prestigePoints; }
     /**
      * Sets prestige points.
