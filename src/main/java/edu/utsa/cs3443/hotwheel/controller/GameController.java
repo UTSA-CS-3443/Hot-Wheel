@@ -27,44 +27,77 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controls the main game screen. It sets up the run, draws the wheel, handles
+ * spins and the timer, connects both shops and saves the player's progress.
+ */
 public class GameController {
 
+    /** Length of a run in seconds. */
     private static final double INITIAL_RUN_SECONDS = 300.0;
 
+    /** Runs the game logic, including spin payouts and the run timer. */
     private GameManager gameManager;
+    /** Saves and loads progress. */
     private SaveFileManager saveFileManager;
+    /** Ticks the run timer. */
     private Timeline gameTimer;
+    /** Active save slot. */
     private int currentSlot;
+    /**
+     * Angle the wheel stopped at after the last spin, kept so redraws don't reset
+     * it.
+     */
     private double currentWheelAngle = 0;
+    /** Starting wheel segments. */
     private List<WheelSegment> currentSegments;
+    /** The rotating wheel. */
     private Pane wheelPane;
+    /** Timer text in the wheel's center. */
     private Label centerTimerLabel;
+    /** Ring showing time left. */
     private Arc timerRing;
+    /** Current money challenge. */
     private Challenge challenge;
 
     // Tracks active spin and run states so UI controls lock cleanly without manual setDisable calls
+    /** True while the wheel is spinning. */
     private final BooleanProperty wheelSpinning = new SimpleBooleanProperty(false);
+    /** True while the run is active. */
     private final BooleanProperty runActive = new SimpleBooleanProperty(true);
 
+    /** Shows money. */
     @FXML
     private Label moneyLabel;
+    /** Shows time left. */
     @FXML
     private Label timerLabel;
+    /** Shows prestige points. */
     @FXML
     private Label prestigeLabel;
+    /** Shows recent actions. */
     @FXML
     private Label actionFeedLabel;
+    /** Holds the wheel. */
     @FXML
     private StackPane wheelContainer;
+    /** Spins the wheel. */
     @FXML
     private Button spinButton;
 
     // Matches <fx:id="shopPane" source="ShopPane.fxml"/> in the game FXML
+    /** Money shop controller. */
     @FXML
     private ShopController shopPaneController;
+    /** Prestige shop controller. */
     @FXML
     private ShopController prestigeShopPaneController;
 
+    /**
+     * Sets up the game screen. Builds the default wheel, loads the active save
+     * slot, restores upgrades, sets up both shops and starts the timer if the run
+     * is active.
+     */
     @FXML
     public void initialize() {
         saveFileManager = new SaveFileManager();
@@ -148,6 +181,12 @@ public class GameController {
         }
     }
 
+    /**
+     * Draws the wheel, timer ring, pointer and center timer. Each segment's slice
+     * is sized relative to the others, and the current rotation is kept.
+     *
+     * @param segments segments to draw
+     */
     private void drawVisualWheel(List<WheelSegment> segments) {
         if (wheelContainer == null || segments == null || segments.isEmpty()) {
             return;
@@ -251,6 +290,10 @@ public class GameController {
         wheelContainer.getChildren().addAll(wheelPane, overlayPane, centerTimerLabel);
     }
 
+    /**
+     * Starts a timer that updates the game once per second. When time runs out, it
+     * stops, locks the controls and saves.
+     */
     private void startRunTimer() {
         gameTimer = new Timeline(new KeyFrame(Duration.seconds(1.0), event -> {
             gameManager.updateTimer(1.0);
@@ -269,6 +312,11 @@ public class GameController {
     }
 
 
+    /**
+     * Spins the wheel to a random angle. When the animation ends, it awards the
+     * payout, shows the result and saves. Ignored if the run is over or a spin is
+     * already in progress.
+     */
     @FXML
     protected void onSpinClick() {
         // Prevent spinning if the run is over or already spinning
@@ -335,6 +383,7 @@ public class GameController {
     }
 
 
+    /** Stops the run timer, saves progress and returns to the save screen. */
     @FXML
     protected void onBackToSaveClick() {
         if (gameTimer != null) gameTimer.stop();
@@ -342,6 +391,10 @@ public class GameController {
         SceneManager.switchScene("/edu/utsa/cs3443/hotwheel/view/saveScreen.fxml");
     }
 
+    /**
+     * Saves progress to the active slot. Money upgrades are only included while
+     * the run is active.
+     */
     private void saveCurrentProgress() {
         if (gameManager != null && saveFileManager != null) {
 
@@ -364,6 +417,10 @@ public class GameController {
         }
     }
 
+    /**
+     * Refreshes the money, time and prestige labels, shrinks the timer ring and
+     * rebuilds both shops.
+     */
     private void updateUI() {
         GameState state = gameManager.getGameState();
         double timeLeft = Math.max(0.0, state.getTimeRemaining());

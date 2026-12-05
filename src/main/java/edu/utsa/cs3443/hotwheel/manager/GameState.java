@@ -10,17 +10,41 @@ import java.util.List;
 import java.util.Map;
 import edu.utsa.cs3443.hotwheel.model.WheelSegment;
 
+/**
+ * Stores the player's progress: money, prestige points, time left, the wheel
+ * and all upgrades.
+ */
 public class GameState {
+    /** Active save name. */
     private String activeSaveFile;
+    /** The game wheel. */
     private Wheel wheel;
+    /** Money challenge, may be null. */
     private Challenge challenge;
+    /** Current money. */
     private double money;
+    /**
+     * Earnings counted toward the next challenge. Spending money does not lower
+     * it.
+     */
     private double revenue;
+    /** Current prestige points. */
     private int prestigePoints;
+    /** Seconds left in the run. */
     private double timeRemaining;
+    /** Money upgrades. */
     private final List<Upgrade> moneyUpgrades = new ArrayList<>();
+    /** Permanent upgrades. */
     private final List<Upgrade> prestigeUpgrades = new ArrayList<>();
 
+    /**
+     * Creates a state without a challenge.
+     *
+     * @param activeSaveFile save name
+     * @param wheel game wheel
+     * @param startingMoney starting money
+     * @param timeRemaining seconds left
+     */
     public GameState(String activeSaveFile, Wheel wheel,
                      double startingMoney, double timeRemaining) {
 
@@ -34,6 +58,15 @@ public class GameState {
         loadPrestigeUpgrades();
     }
 
+    /**
+     * Creates a state with a challenge.
+     *
+     * @param activeSaveFile save name
+     * @param wheel game wheel
+     * @param startingMoney starting money
+     * @param timeRemaining seconds left
+     * @param challenge money challenge
+     */
     public GameState(String activeSaveFile, Wheel wheel,
                      double startingMoney, double timeRemaining,
                      Challenge challenge) {
@@ -42,6 +75,12 @@ public class GameState {
         this.challenge = challenge;
     }
 
+    /**
+     * Changes the player's money. Earnings also count toward the challenge, and
+     * each completed challenge awards a prestige point.
+     *
+     * @param amount amount to add (negative to subtract)
+     */
     public void addMoney(double amount) {
         this.money += amount;
         if(amount >= 0) {
@@ -56,33 +95,75 @@ public class GameState {
         }
     }
 
-    public void resetRunRevenue() {
-        this.revenue = 0.0;
-    }
-
+    /**
+     * Adds prestige points.
+     *
+     * @param amount points to add
+     */
     public void addPrestigePoint(int amount) {
         prestigePoints += amount;
     }
 
     // Getters and Setters
+    /**
+     * Gets money.
+     *
+     * @return money
+     */
     public double getMoney() { return money; }
+    /**
+     * Sets money.
+     *
+     * @param money new amount
+     */
     public void setMoney(double money) { this.money = money; }
+    /**
+     * Gets prestige points.
+     *
+     * @return prestige points
+     */
     public int getPrestigePoints() { return prestigePoints; }
+    /**
+     * Sets prestige points.
+     *
+     * @param prestigePoints new total
+     */
     public void setPrestigePoints(int prestigePoints) { this.prestigePoints = prestigePoints; }
+    /**
+     * Gets the wheel.
+     *
+     * @return wheel
+     */
     public Wheel getWheel() { return wheel; }
+    /**
+     * Gets time left.
+     *
+     * @return seconds left
+     */
     public double getTimeRemaining() { return timeRemaining; }
+    /**
+     * Sets time left.
+     *
+     * @param timeRemaining seconds left
+     */
     public void setTimeRemaining(double timeRemaining) { this.timeRemaining = timeRemaining; }
+    /**
+     * Gets money upgrades.
+     *
+     * @return read-only list
+     */
     public List<Upgrade> getMoneyUpgrades() { return Collections.unmodifiableList(moneyUpgrades);}
+    /**
+     * Gets prestige upgrades.
+     *
+     * @return read-only list
+     */
     public List<Upgrade> getPrestigeUpgrades() { return Collections.unmodifiableList(prestigeUpgrades);}
 
-    public boolean spendMoney(double amount) {
-        if (amount < 0 || this.money < amount) {
-            return false;
-        }
-        this.money -= amount;
-        return true;
-    }
-
+    /**
+     * Resets the money upgrades to their level 1 versions, which are bought with
+     * money.
+     */
     private void loadDefaultUpgrades() {
         moneyUpgrades.clear();
         moneyUpgrades.add(new Upgrade(
@@ -119,6 +200,7 @@ public class GameState {
         ));
     }
 
+    /** Creates the permanent upgrades, which are bought with prestige points. */
     private void loadPrestigeUpgrades() {
         prestigeUpgrades.clear();
         prestigeUpgrades.add(new Upgrade(
@@ -157,6 +239,12 @@ public class GameState {
 
     }
 
+    /**
+     * Resets money, time, money upgrades and the wheel for a new run. Prestige
+     * upgrades are kept and reapplied.
+     *
+     * @param runDuration new run length in seconds
+     */
     public void resetRunData(double runDuration) {
 
         this.money = 0.0;
@@ -172,6 +260,13 @@ public class GameState {
         }
     }
 
+    /**
+     * Reapplies upgrades from a save file until each one reaches its saved level.
+     *
+     * @param permanent true for prestige upgrades
+     * @param savedLevels saved level per type
+     * @param savedSegmentCounts saved count per segment
+     */
     public void restoreSavedUpgrades(
             boolean permanent,
             Map<UpgradeType, Integer> savedLevels,
@@ -204,6 +299,14 @@ public class GameState {
         }
     }
     //Helper function
+    /**
+     * Reapplies size upgrades to the segments they were bought for. Older saves
+     * without segment counts apply them to Platinum.
+     *
+     * @param upgrade segment upgrade
+     * @param targetLevel saved level
+     * @param savedSegmentCounts saved count per segment
+     */
     private void restoreSegmentUpgrade(
             Upgrade upgrade,
             int targetLevel,
