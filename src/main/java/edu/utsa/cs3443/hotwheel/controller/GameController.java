@@ -421,7 +421,7 @@ public class GameController {
     }
 
     /**
-     * Refreshes the money, time and prestige labels, shrinks the timer ring and
+     * Refreshes the money, time, challenge, prestige labels, shrinks the timer ring and
      * rebuilds both shops.
      */
     private void updateUI() {
