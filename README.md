@@ -40,8 +40,50 @@ Hot-Wheel/
 ### Prerequisites
   * JDK 17 or higher
   * Maven
+  * Internet access on the first build to download Maven and project dependencies
+  * A desktop environment capable of displaying JavaFX windows
 
-### Running the application
+No additional JavaFX SDK, database, account, or special data files are required when launching with Maven. The application creates its local save directory automatically. Internet access is not required for gameplay once dependencies are available.
+
+## Running the Application
+### Option 1. Maven Wrapper
+1. Clone the team repository or download and extract its ZIP file
+
+```
+git clone https://github.com/UTSA-CS-3443/Hot-Wheel.git
+cd Hot-Wheel
+```
+Access to the course repository is required if cloning directly
+2. Verify that Java is installed and `JAVA_HOME` points to your JDK.
+
+```
+java --version
+
+```
+3. From the project root (the folder containing pom.xml), run the appropriate commmand:
+### **Windows(Powershell):**
+```
+.\mvnw.cmd clean javafx:run
+
+```
+### **MacOS/Linux:**
+```
+bash ./mvnw clean javafx:run
+
+```
+If Maven is already installed, `mvn clean javafx:run` can also be used
+
+4. The Hot-Wheel start screen should open. Select **Start Game** or **Tutorial.**
+
+### Option 2: IntelliJ IDEA
+1. Open the cloned project folder in IntelliJ IDEA.
+2. Import 'pom.xml' as a Maven project if prompted.
+3. Under **File > Project Structure > Project**, select JDK 17 or later (JDK 21 recommended).
+4. Reload the Maven project to download its dependencies.
+5. In the Maven tool window, expand Plugins > javafx and run `javafx:run`. Alternatively, use the Maven Wrapper command in IntelliJ's terminal.
+6. Ensure the working directory is the project root so save files are created in the correct location.
+
+## **The application entry point is** `edu.utsa.cs3443.hotwheel.view.GameStartApp`
 
 ## UML Diagram
 The project's UML diagram illustrates the application classes, MVC architecture, and relationships.
